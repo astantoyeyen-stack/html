@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ujian Praktik HTML</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #f2f4f7;
+    margin: 0;
+    padding: 20px;
+    color: #1f2937;
+  }
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    background: #fff;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+    padding: 30px;
+  }
+  h1 {
+    text-align: center;
+    margin-top: 0;
+    color: #111827;
+    font-size: 24px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #6b7280;
+    margin-bottom: 25px;
+    font-size: 14px;
+  }
+  .field-row {
+    display: flex;
+    gap: 15px;
+    margin-bottom: 15px;
+    flex-wrap: wrap;
+  }
+  .field {
+    flex: 1;
+    min-width: 200px;
+  }
+  label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #374151;
+  }
+  input[type="text"], select {
+    width: 100%;
+    padding: 8px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+  }
+  .soal-box {
+    background: #eff6ff;
+    border: 1px solid #bfdbfe;
+    border-radius: 8px;
+    padding: 15px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    line-height: 1.6;
+    white-space: pre-wrap;
+  }
+  .soal-edit {
+    width: 100%;
+    min-height: 100px;
+    padding: 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 14px;
+    font-family: inherit;
+    resize: vertical;
+  }
+  .status-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background: #111827;
+    color: #fff;
+    padding: 12px 18px;
+    border-radius: 8px;
+    margin-bottom: 20px;
+    font-size: 15px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  #timer {
+    font-size: 22px;
+    font-weight: bold;
+    color: #fbbf24;
+    font-variant-numeric: tabular-nums;
+  }
+  #timer.warning { color: #f87171; }
+  .warn-count {
+    font-size: 13px;
+    color: #fca5a5;
+  }
+  textarea#kode {
+    width: 100%;
+    height: 260px;
+    font-family: 'Consolas', monospace;
+    font-size: 14px;
+    padding: 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    resize: vertical;
+    background: #fafafa;
+  }
+  textarea#kode:disabled {
+    background: #f3f4f6;
+    color: #9ca3af;
+  }
+  .btn {
+    padding: 10px 20px;
+    border: none;
+    border-radius: 6px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  .btn-primary { background: #2563eb; color: #fff; }
+  .btn-primary:hover { background: #1d4ed8; }
+  .btn-primary:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-danger { background: #dc2626; color: #fff; }
+  .btn-danger:hover { background: #b91c1c; }
+  .btn-danger:disabled { background: #9ca3af; cursor: not-allowed; }
+  .btn-secondary { background: #e5e7eb; color: #111827; }
+  .btn-secondary:hover { background: #d1d5db; }
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    margin: 15px 0;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  h3 { margin-top: 25px; margin-bottom: 10px; font-size: 15px; color: #374151; }
+  iframe#preview {
+    width: 100%;
+    height: 220px;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    background: #fff;
+  }
+  .result-box {
+    background: #f0fdf4;
+    border: 1px solid #86efac;
+    border-radius: 8px;
+    padding: 20px;
+    margin-top: 15px;
+  }
+  .result-row { margin-bottom: 6px; font-size: 14px; }
+  .result-row b { color: #111827; }
+  .hidden { display: none !important; }
+  @media print {
+    .no-print { display: none !important; }
+    body { background: #fff; }
+    .container { box-shadow: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Ujian Praktik Menulis HTML</h1>
+  <p class="subtitle">Kerjakan sesuai soal di bawah dalam batas waktu yang tersedia</p>
+
+  <!-- SETUP -->
+  <div id="setup-screen">
+    <div class="field-row">
+      <div class="field">
+        <label for="nama">Nama Siswa</label>
+        <input type="text" id="nama" placeholder="Tulis nama lengkap">
+      </div>
+      <div class="field">
+        <label for="kelas">Kelas / No. Absen</label>
+        <input type="text" id="kelas" placeholder="Contoh: X RPL 2 / No. 15">
+      </div>
+      <div class="field" style="max-width:160px;">
+        <label for="durasi">Durasi Ujian</label>
+        <select id="durasi">
+          <option value="5">5 menit</option>
+          <option value="10" selected>10 menit</option>
+          <option value="15">15 menit</option>
+          <option value="30">30 menit</option>
+          <option value="45">45 menit</option>
+          <option value="60">60 menit</option>
+        </select>
+      </div>
+    </div>
+
+    <label>Soal Ujian (guru dapat mengubah sebelum ujian dimulai)</label>
+    <textarea class="soal-edit" id="soal-edit">Buatlah sebuah halaman HTML sederhana yang berisi:
+1. Judul halaman (heading)
+2. Sebuah paragraf perkenalan diri
+3. Sebuah daftar (list) minimal 3 item berisi hobi atau cita-cita
+4. Sebuah gambar menggunakan tag &lt;img&gt; (boleh pakai URL contoh)
+5. Sebuah tabel sederhana 2 kolom x 2 baris
+
+Tulis kode langsung di kotak jawaban setelah ujian dimulai.</textarea>
+
+    <div class="btn-row">
+      <span></span>
+      <button class="btn btn-primary" id="btn-mulai" onclick="mulaiUjian()">Mulai Ujian</button>
+    </div>
+  </div>
+
+  <!-- EXAM -->
+  <div id="exam-screen" class="hidden">
+    <div class="status-bar">
+      <span id="info-siswa"></span>
+      <span>Waktu tersisa: <span id="timer">10:00</span></span>
+    </div>
+    <div class="soal-box" id="soal-tampil"></div>
+
+    <label for="kode">Jawaban (kode HTML)</label>
+    <textarea id="kode" spellcheck="false" placeholder="Ketik kode HTML jawabanmu di sini..."></textarea>
+
+    <h3>Hasil Pratinjau</h3>
+    <iframe id="preview" sandbox="allow-same-origin"></iframe>
+
+    <div class="btn-row no-print">
+      <span class="warn-count" id="warn-count"></span>
+      <button class="btn btn-danger" id="btn-submit" onclick="submitUjian(false)">Selesai & Kumpulkan</button>
+    </div>
+  </div>
+
+  <!-- RESULT -->
+  <div id="result-screen" class="hidden">
+    <div class="result-box">
+      <div class="result-row"><b>Nama:</b> <span id="hasil-nama"></span></div>
+      <div class="result-row"><b>Kelas/No:</b> <span id="hasil-kelas"></span></div>
+      <div class="result-row"><b>Waktu dipakai:</b> <span id="hasil-waktu"></span></div>
+      <div class="result-row"><b>Status:</b> <span id="hasil-status"></span></div>
+      <div class="result-row"><b>Peringatan pindah tab:</b> <span id="hasil-warn"></span></div>
+      <div class="result-row"><b>Simpan ke Google Sheets:</b> <span id="hasil-kirim">Mengirim...</span></div>
+    </div>
+    <h3>Kode Jawaban Akhir</h3>
+    <textarea id="kode-final" readonly style="width:100%;height:220px;font-family:'Consolas',monospace;font-size:13px;padding:12px;border:1px solid #d1d5db;border-radius:8px;"></textarea>
+    <h3>Pratinjau Akhir</h3>
+    <iframe id="preview-final" sandbox="allow-same-origin" style="width:100%;height:200px;border:1px solid #d1d5db;border-radius:8px;background:#fff;"></iframe>
+    <div class="btn-row no-print">
+      <button class="btn btn-secondary" onclick="salinKode()">Salin Kode ke Clipboard</button>
+      <button class="btn btn-primary" onclick="window.print()">Cetak / Simpan sebagai PDF</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ==== KONFIGURASI GOOGLE APPS SCRIPT ====
+  // Ganti nilai di bawah ini dengan URL Web App hasil deploy Code.gs
+  // Contoh: 'https://script.google.com/macros/s/AKfycb.../exec'
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbwheq_rE5UBJIJ8eeSYitHPCKhnZoI1d2EIfcR1bUBubBKtfUdrYGrGaggCUwvcZiSZ/exec';
+
+  let sisaDetik = 600;
+  let totalDetik = 600;
+  let intervalTimer;
+  let jumlahPindahTab = 0;
+  let sudahSubmit = false;
+
+  const setupScreen = document.getElementById('setup-screen');
+  const examScreen = document.getElementById('exam-screen');
+  const resultScreen = document.getElementById('result-screen');
+  const textarea = document.getElementById('kode');
+  const preview = document.getElementById('preview');
+  const timerDisplay = document.getElementById('timer');
+  const warnCountEl = document.getElementById('warn-count');
+
+  function formatWaktu(detik) {
+    const m = Math.floor(detik / 60).toString().padStart(2, '0');
+    const s = (detik % 60).toString().padStart(2, '0');
+    return m + ':' + s;
+  }
+
+  function mulaiUjian() {
+    const nama = document.getElementById('nama').value.trim();
+    const kelas = document.getElementById('kelas').value.trim();
+    if (!nama) {
+      alert('Mohon isi nama siswa terlebih dahulu.');
+      return;
+    }
+    const menit = parseInt(document.getElementById('durasi').value, 10);
+    totalDetik = menit * 60;
+    sisaDetik = totalDetik;
+
+    document.getElementById('info-siswa').textContent = nama + (kelas ? ' — ' + kelas : '');
+    document.getElementById('soal-tampil').textContent = document.getElementById('soal-edit').value;
+
+    setupScreen.classList.add('hidden');
+    examScreen.classList.remove('hidden');
+    resultScreen.classList.add('hidden');
+
+    textarea.value = '';
+    textarea.disabled = false;
+    updatePreview();
+    textarea.focus();
+    jumlahPindahTab = 0;
+    updateWarnCount();
+    sudahSubmit = false;
+
+    clearInterval(intervalTimer);
+    timerDisplay.textContent = formatWaktu(sisaDetik);
+    timerDisplay.classList.remove('warning');
+    intervalTimer = setInterval(() => {
+      sisaDetik--;
+      timerDisplay.textContent = formatWaktu(sisaDetik);
+      if (sisaDetik <= 30) timerDisplay.classList.add('warning');
+      if (sisaDetik <= 0) {
+        clearInterval(intervalTimer);
+        submitUjian(true);
+      }
+    }, 1000);
+  }
+
+  function updatePreview() {
+    preview.srcdoc = textarea.value;
+  }
+
+  textarea.addEventListener('input', updatePreview);
+
+  // Cegah salin-tempel supaya siswa menulis kode sendiri
+  ['paste', 'copy', 'cut'].forEach(evt => {
+    textarea.addEventListener(evt, (e) => e.preventDefault());
+  });
+
+  // Deteksi kalau siswa pindah tab / minimize (indikasi mencari jawaban di luar)
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden && !examScreen.classList.contains('hidden') && !sudahSubmit) {
+      jumlahPindahTab++;
+      updateWarnCount();
+    }
+  });
+
+  function updateWarnCount() {
+    warnCountEl.textContent = jumlahPindahTab > 0
+      ? '⚠ Terdeteksi pindah tab: ' + jumlahPindahTab + 'x'
+      : '';
+  }
+
+  function submitUjian(otomatis) {
+    if (sudahSubmit) return;
+    sudahSubmit = true;
+    clearInterval(intervalTimer);
+    textarea.disabled = true;
+
+    const waktuDipakai = totalDetik - sisaDetik;
+    document.getElementById('hasil-nama').textContent = document.getElementById('nama').value.trim();
+    document.getElementById('hasil-kelas').textContent = document.getElementById('kelas').value.trim() || '-';
+    document.getElementById('hasil-waktu').textContent = formatWaktu(waktuDipakai) + ' dari ' + formatWaktu(totalDetik);
+    document.getElementById('hasil-status').textContent = otomatis ? 'Waktu habis (dikumpulkan otomatis)' : 'Dikumpulkan manual oleh siswa';
+    document.getElementById('hasil-warn').textContent = jumlahPindahTab > 0 ? jumlahPindahTab + 'x' : 'Tidak ada';
+
+    const kodeFinal = document.getElementById('kode-final');
+    kodeFinal.value = textarea.value;
+    document.getElementById('preview-final').srcdoc = textarea.value;
+
+    examScreen.classList.add('hidden');
+    resultScreen.classList.remove('hidden');
+
+    kirimKeGoogleSheets({
+      nama: document.getElementById('nama').value.trim(),
+      kelas: document.getElementById('kelas').value.trim() || '-',
+      waktu: formatWaktu(waktuDipakai) + ' dari ' + formatWaktu(totalDetik),
+      status: otomatis ? 'Waktu habis (otomatis)' : 'Manual oleh siswa',
+      warn: jumlahPindahTab,
+      kode: textarea.value
+    });
+
+    if (otomatis) alert('Waktu habis! Jawaban dikumpulkan otomatis.');
+  }
+
+  function kirimKeGoogleSheets(data) {
+    const statusEl = document.getElementById('hasil-kirim');
+    if (!SCRIPT_URL || SCRIPT_URL.indexOf('GANTI_DENGAN') !== -1) {
+      statusEl.textContent = 'Belum terhubung (SCRIPT_URL belum diisi)';
+      return;
+    }
+    statusEl.textContent = 'Mengirim...';
+    // mode 'no-cors' dipakai karena Apps Script tidak mengirim header CORS,
+    // jadi respons tidak bisa dibaca — kita anggap berhasil kalau fetch tidak error
+    fetch(SCRIPT_URL, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: new URLSearchParams(data).toString()
+    })
+    .then(() => { statusEl.textContent = 'Tersimpan ✓'; })
+    .catch(() => { statusEl.textContent = 'Gagal mengirim (periksa koneksi/URL)'; });
+  }
+
+  function salinKode() {
+    const kodeFinal = document.getElementById('kode-final');
+    kodeFinal.select();
+    document.execCommand('copy');
+    alert('Kode jawaban disalin ke clipboard.');
+  }
+</script>
+</body>
+</html>
